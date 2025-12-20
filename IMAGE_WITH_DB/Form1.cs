@@ -23,6 +23,7 @@ namespace IMAGE_WITH_DB
         {
             InitializeComponent();
             BindGridView();
+            BindComboBox();
         }
 
         private void btnBrowse_Click(object sender, EventArgs e)
@@ -52,6 +53,7 @@ namespace IMAGE_WITH_DB
                 MessageBox.Show("Inserted Successfully !!");
                 BindGridView();
                  ResetControls();
+                BindComboBox();
             }
             else
             {
@@ -128,6 +130,7 @@ namespace IMAGE_WITH_DB
                 MessageBox.Show("Updated Successfully !!");
                 BindGridView();
                 ResetControls();
+                BindComboBox();
             }
             else
             {
@@ -150,12 +153,55 @@ namespace IMAGE_WITH_DB
                 MessageBox.Show("Deleted Successfully !!");
                 BindGridView();
                 ResetControls();
+                BindComboBox();
             }
             else
             {
                 MessageBox.Show("Data Not Deleted");
             }
             con.Close();
+        }
+        void BindComboBox()
+        {
+            comboBox1.Items.Clear(); 
+            SqlConnection con = new SqlConnection(cs);
+            string query = "SELECT * FROM  STUDENT_DETAILS  ";
+            SqlCommand cmd = new SqlCommand(query, con);
+            con.Open();
+            SqlDataReader dr =cmd.ExecuteReader();
+            while (dr.Read())
+            {
+                int id = dr.GetInt32(0);
+                comboBox1.Items.Add(id);
+            }
+            con.Close() ;
+        }
+        private void textBox3_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            if(comboBox1.SelectedItem.ToString()!=null)
+            {
+                int id=Convert.ToInt32(comboBox1.SelectedItem.ToString());
+                SqlConnection con = new SqlConnection(cs);
+                string query = "select * from student_details where id=@id";
+                //SqlCommand cmd= new SqlCommand(query, con);
+                SqlDataAdapter sda=new SqlDataAdapter(query, con);
+                sda.SelectCommand.Parameters.AddWithValue("id", id);
+                DataTable dt = new DataTable();
+                sda.Fill(dt);
+                if (dt.Rows.Count > 0)
+                {
+                    textBox3.Text = dt.Rows[0]["name"].ToString();
+                    textBox4.Text = dt.Rows[0]["Age"].ToString();
+                    MemoryStream ba = new MemoryStream((byte[])dt.Rows[0]["picture"]);
+                    pictureBox2.Image = new Bitmap(ba);
+                }
+
+            }
         }
     }
 }
